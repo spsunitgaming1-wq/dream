@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Portal | Dream Rise Institute</title>
+<style>
+:root{--navy:#102447;--blue:#2563eb;--gold:#f5b942;--ink:#17243a;--muted:#64748b;--pale:#f3f7ff;--line:#e2e8f0;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--pale);color:var(--ink);line-height:1.5}
+.wrap{width:min(1180px,94%);margin:auto}
+header{background:var(--navy);color:#fff;padding:16px 0;border-bottom:3px solid var(--gold)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.4px}.brand small{display:block;color:var(--gold);font-size:.7rem;letter-spacing:2px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#1d4ed8}.btn.ghost{background:#ffffff1a;color:#fff}.btn.gold{background:var(--gold);color:var(--navy)}.btn.danger{background:#dc2626}.btn.sm{padding:6px 11px;font-size:.82rem;border-radius:8px}
+.login-card{max-width:420px;margin:70px auto;background:#fff;padding:30px;border-radius:20px;box-shadow:0 16px 40px #10244714;border:1px solid var(--line)}
+.login-card h1{margin:0 0 6px;color:var(--navy);font-size:1.55rem}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+label{font-size:.84rem;font-weight:700;color:var(--navy)}
+input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2563eb1a}
+.err{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:9px;font-size:.86rem;margin-top:12px;display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.stat{background:#fff;padding:18px;border-radius:16px;border:1px solid var(--line)}
+.stat strong{display:block;font-size:1.75rem;color:var(--navy)}.stat span{color:var(--muted);font-size:.84rem}
+.toolbar{background:#fff;padding:16px;border-radius:16px;border:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.filters input{min-width:240px;flex:1}
+.table-wrap{background:#fff;border-radius:16px;border:1px solid var(--line);overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:880px}
+th,td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.9rem}
+th{background:#f8fafc;color:var(--navy);font-size:.78rem;text-transform:uppercase;letter-spacing:.7px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:700}
+.b-New{background:#dbeafe;color:#1e40af}.b-Contacted{background:#fef3c7;color:#92400e}.b-Admitted{background:#dcfce7;color:#166534}.b-Archived{background:#f1f5f9;color:#475569}
+.muted{color:var(--muted);font-size:.82rem}
+.notes-input{width:100%;min-width:180px;min-height:58px;font-size:.84rem}
+.admin-panel{background:#fff;border-radius:16px;border:1px solid var(--line);padding:20px;margin:24px 0 40px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:780px){.stats{grid-template-columns:1fr 1fr}.admin-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">DREAM RISE INSTITUTE <small>STAFF PORTAL</small></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="staffBadge" class="muted" style="color:#dbeafe"></span>
+      <a class="btn ghost sm" href="/">← Public Site</a>
+      <button class="btn gold sm" id="logoutBtn" style="display:none">Log Out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="loginView" class="login-card">
+    <h1>Staff Sign In</h1>
+    <p class="muted" style="margin:0">Manage student admission inquiries and follow-ups.</p>
+    <form id="loginForm">
+      <div class="field"><label for="username">Username</label><input id="username" required autocomplete="username"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+      <div class="err" id="loginErr"></div>
+      <button class="btn" style="width:100%;margin-top:16px;justify-content:center" type="submit">Sign In</button>
+    </form>
+  </section>
+
+  <section id="dashView" style="display:none">
+    <div class="stats">
+      <div class="stat"><strong id="statTotal">0</strong><span>Total Inquiries</span></div>
+      <div class="stat"><strong id="statNew">0</strong><span>New (Uncontacted)</span></div>
+      <div class="stat"><strong id="statContacted">0</strong><span>Contacted</span></div>
+      <div class="stat"><strong id="statAdmitted">0</strong><span>Admitted</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <input id="searchBox" placeholder="Search student, phone, guardian, grade, class...">
+        <select id="statusFilter">
+          <option value="All">All Statuses</option>
+          <option value="New">New</option>
+          <option value="Contacted">Contacted</option>
+          <option value="Admitted">Admitted</option>
+          <option value="Archived">Archived</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn sm" id="refreshBtn">Refresh</button>
+        <a class="btn gold sm" href="/api/registrations/export.csv">Export CSV</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student &amp; Guardian</th>
+            <th>Contact</th>
+            <th>Grade &amp; Class</th>
+            <th>Student Message</th>
+            <th>Status</th>
+            <th>Staff Notes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="regBody"></tbody>
+      </table>
+    </div>
+
+    <div class="admin-panel" id="adminPanel" style="display:none">
+      <h2 style="margin:0 0 14px;color:var(--navy);font-size:1.25rem">Staff Accounts (Admin)</h2>
+      <div class="admin-grid">
+        <form id="addStaffForm">
+          <div class="field"><label>Full Name</label><input id="newFullName" required placeholder="e.g. Sita Sharma"></div>
+          <div class="field"><label>Username</label><input id="newUsername" required placeholder="e.g. sita"></div>
+          <div class="field"><label>Password (min 6 characters)</label><input id="newPassword" type="password" minlength="6" required></div>
+          <div class="field"><label>Role</label><select id="newRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+          <div class="err" id="staffErr"></div>
+          <button class="btn sm" style="margin-top:14px" type="submit">Create Staff Account</button>
+        </form>
+        <div>
+          <table>
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th><th></th></tr></thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let currentUser = null;
+let allRows = [];
+
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function checkSession() {
+  const res = await fetch('/api/staff/me');
+  if (res.ok) {
+    const data = await res.json();
+    enterDashboard(data.user);
+  }
+}
+
+function enterDashboard(user) {
+  currentUser = user;
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('dashView').style.display = 'block';
+  document.getElementById('logoutBtn').style.display = 'inline-flex';
+  document.getElementById('staffBadge').textContent = `${user.full_name} (${user.role})`;
+  if (user.role === 'admin') {
+    document.getElementById('adminPanel').style.display = 'block';
+    loadStaffUsers();
+  }
+  loadRegistrations();
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+  const res = await fetch('/api/staff/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: document.getElementById('username').value,
+      password: document.getElementById('password').value
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    errEl.textContent = data.error || 'Sign in failed';
+    errEl.style.display = 'block';
+    return;
+  }
+  enterDashboard(data.user);
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/staff/logout', { method: 'POST' });
+  location.reload();
+});
+
+async function loadRegistrations() {
+  const q = document.getElementById('searchBox').value;
+  const status = document.getElementById('statusFilter').value;
+  const params = new URLSearchParams({ q, status });
+  const res = await fetch(`/api/registrations?${params}`);
+  if (res.status === 401) return location.reload();
+  const data = await res.json();
+  allRows = data.registrations || [];
+  renderTable(allRows);
+
+  const allRes = await fetch('/api/registrations');
+  const full = (await allRes.json()).registrations || [];
+  document.getElementById('statTotal').textContent = full.length;
+  document.getElementById('statNew').textContent = full.filter(r => r.status === 'New').length;
+  document.getElementById('statContacted').textContent = full.filter(r => r.status === 'Contacted').length;
+  document.getElementById('statAdmitted').textContent = full.filter(r => r.status === 'Admitted').length;
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById('regBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:28px">No matching registrations found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr data-id="${r.id}">
+      <td>
+        <strong>${esc(r.student)}</strong>
+        ${r.guardian ? `<div class="muted">Guardian: ${esc(r.guardian)}</div>` : ''}
+        <div class="muted">${esc(r.created_at)}</div>
+      </td>
+      <td>
+        <div><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div>
+        ${r.email ? `<div class="muted">${esc(r.email)}</div>` : ''}
+      </td>
+      <td>
+        <strong>${esc(r.subject)}</strong>
+        <div class="muted">Grade: ${esc(r.grade)}</div>
+      </td>
+      <td>${r.message ? esc(r.message) : '<span class="muted">—</span>'}</td>
+      <td>
+        <span class="badge b-${esc(r.status)}">${esc(r.status)}</span><br>
+        <select class="row-status" style="margin-top:6px;padding:6px">
+          ${['New','Contacted','Admitted','Archived'].map(s => `<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+        ${r.updated_by ? `<div class="muted" style="margin-top:4px">By ${esc(r.updated_by)}</div>` : ''}
+      </td>
+      <td><textarea class="notes-input row-notes" placeholder="Add follow-up notes...">${esc(r.staff_notes)}</textarea></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm save-row">Save</button>
+        ${currentUser?.role === 'admin' ? `<button class="btn danger sm del-row" style="margin-left:4px">Delete</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('regBody').addEventListener('click', async (e) => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const id = tr.dataset.id;
+
+  if (e.target.classList.contains('save-row')) {
+    const status = tr.querySelector('.row-status').value;
+    const staff_notes = tr.querySelector('.row-notes').value;
+    e.target.textContent = 'Saving...';
+    const res = await fetch(`/api/registrations/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, staff_notes })
+    });
+    if (res.ok) loadRegistrations();
+  }
+
+  if (e.target.classList.contains('del-row')) {
+    if (!confirm('Delete this registration permanently?')) return;
+    const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
+    if (res.ok) loadRegistrations();
+  }
+});
+
+document.getElementById('searchBox').addEventListener('input', loadRegistrations);
+document.getElementById('statusFilter').addEventListener('change', loadRegistrations);
+document.getElementById('refreshBtn').addEventListener('click', loadRegistrations);
+
+async function loadStaffUsers() {
+  const res = await fetch('/api/staff/users');
+  if (!res.ok) return;
+  const { users } = await res.json();
+  document.getElementById('staffBody').innerHTML = users.map(u => `
+    <tr>
+      <td>${esc(u.full_name)}</td>
+      <td>${esc(u.username)}</td>
+      <td>${esc(u.role)}</td>
+      <td>${u.id !== currentUser.id ? `<button class="btn danger sm" onclick="deleteStaff(${u.id})">Remove</button>` : ''}</td>
+    </tr>
+  `).join('');
+}
+
+async function deleteStaff(id) {
+  if (!confirm('Remove this staff account?')) return;
+  const res = await fetch(`/api/staff/users/${id}`, { method: 'DELETE' });
+  if (res.ok) loadStaffUsers();
+}
+
+document.getElementById('addStaffForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('staffErr');
+  errEl.style.display = 'none';
+  const res = await fetch('/api/staff/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: document.getElementById('newFullName').value,
+      username: document.getElementById('newUsername').value,
+      password: document.getElementById('newPassword').value,
+      role: document.getElementById('newRole').value
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    errEl.textContent = data.error || 'Could not add staff.';
+    errEl.style.display = 'block';
+    return;
+  }
+  e.target.reset();
+  loadStaffUsers();
+});
+
+checkSession();
+</script>
+</body>
+</html>
